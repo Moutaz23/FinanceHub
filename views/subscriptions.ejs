@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="de" data-bs-theme="light">
+
+<%- include("partials/head") %>
+
+  <body>
+    <div class="app-shell">
+
+      <%- include("partials/sidebar") %>
+
+        <main class="app-main">
+
+          <%- include("partials/header") %>
+
+            <div class="container-xl dashboard py-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                  <h1 class="page-title mb-1">
+                    <%= pageTitle %>
+                  </h1>
+                  <p class="text-secondary mb-0">
+                    <%= description %>
+                  </p>
+                </div>
+                <button id="newSubscriptionButton" class="btn btn-primary" type="button">+ Neues Abonnement</button>
+
+              </div>
+              <div id="errorOutput" class="alert alert-danger d-none mb-4"></div>
+              <div id="successOutput" class="alert alert-success d-none mb-4"></div>
+              <div class="row row-cards mb-4">
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Monatliche Kosten (Ø)</div>
+                      <div id="monthlyCostsOutput" class="h1 mt-3">
+                        0,00 €
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Jährliche Kosten</div>
+                      <div id="yearlyCostsOutput" class="h1 mt-3">
+                        0,00 €
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Aktive Abonnements</div>
+                      <div id="activeSubscriptionsOutput" class="h1 mt-3">0</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Inaktive Abonnements</div>
+                      <div id="inactiveSubscriptionsOutput" class="h1 mt-3">0</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <form id="subscriptionForm" class="card d-none mb-4" method="post">
+                <div class="card-header">
+                  <h2 id="subscriptionFormTitle" class="card-title">Neues Abonnement</h2>
+                </div>
+
+                <div class="card-body">
+                  <div class="row row-cols-2">
+
+                    <div class="mb-3">
+                      <label class="form-label">Name</label>
+                      <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Kategorie</label>
+                      <input type="text" name="category" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Betrag (€)</label>
+                      <input type="number" name="amount" class="form-control" min="0.01" step="0.01" required>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Intervall</label>
+                      <select name="interval" class="form-select" required>
+                        <option value="monthly">Monatlich</option>
+                        <option value="yearly">Jährlich</option>
+                      </select>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Nächste Zahlung</label>
+                      <input type="date" name="nextPayment" class="form-control" required>
+                    </div>
+                  </div>
+
+                  <label class="form-check mb-3">
+                    <input type="checkbox" name="active" class="form-check-input" checked>
+                    <span class="form-check-label">Abonnement aktiv</span>
+                  </label>
+
+                  <button type="submit" class="btn btn-primary">
+                    Speichern
+                  </button>
+                  <button type="button" id="cancelSubscriptionButton" class="btn btn-secondary">
+                    Abbrechen
+                  </button>
+                </div>
+              </form>
+              <div class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Meine Abonnements</h2>
+                </div>
+                <div class="card-body">
+                  <div class="row g-2">
+                    <div class="col">
+                      <input type="search" id="subscriptionSearch" class="form-control"
+                        placeholder="Abonnements suchen...">
+                    </div>
+
+                    <div class="col-auto">
+                      <select id="subscriptionStatusFilter" class="form-select">
+                        <option value="all">Alle</option>
+                        <option value="active">Aktiv</option>
+                        <option value="inactive">Inaktiv</option>
+                      </select>
+                    </div>
+                    <div class="col-auto">
+                      <select id="subscriptionSort" class="form-select">
+                        <option value="dateAsc">Nächste Zahlung</option>
+                        <option value="nameAsc">Name (A–Z)</option>
+                        <option value="amountAsc">Betrag aufsteigend</option>
+                        <option value="amountDesc">Betrag absteigend</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-vcenter card-table w-100">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Kategorie</th>
+                        <th>Betrag</th>
+                        <th>Intervall</th>
+                        <th>Nächste Zahlung</th>
+                        <th>Status</th>
+                        <th class="w-25">Aktionen</th>
+                      </tr>
+                    </thead>
+
+                    <tbody id="subscriptionTableBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <%- include("partials/footer") %>
+
+        </main>
+    </div>
+    <script src="/subscriptions.js" type="module"></script>
+  </body>
+
+</html>

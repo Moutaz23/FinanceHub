@@ -1,0 +1,28 @@
+<aside class="app-sidebar">
+  <a class="brand" href="/dashboard">
+    <span class="brand-icon">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17 8V5a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-3h-5a3 3 0 0 1 0-6h5V8Z" />
+        <path d="M16 12h.01" />
+      </svg>
+    </span>
+    <span>FinanceHub<small>Finanzmanager</small></span>
+  </a>
+  <div class="nav-heading">ÜBERSICHT</div>
+  <nav class="nav nav-pills flex-column gap-1">
+    <a class="nav-link <%= activePage === 'dashboard' ? 'active' : '' %>" href="/dashboard">
+      Dashboard
+    </a>
+    <span class="nav-link disabled">Transaktionen</span>
+    <a class="nav-link <%= activePage === 'subscriptions' ? 'active' : '' %>" href="/subscriptions">
+      Abonnements
+    </a>
+    <span class="nav-link disabled">Verträge</span>
+    <span class="nav-link disabled">Rechnungen</span>
+    <span class="nav-link disabled">Statistiken</span>
+    <span class="nav-link disabled">Währungsrechner</span>
+    <span class="nav-link disabled">Einstellungen</span>
+  </nav>
+  <div class="sidebar-footer">FinanceHub · Version 0.1.0</div>
+</aside>

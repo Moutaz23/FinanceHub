@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="de" data-bs-theme="light">
+<%- include("partials/head") %>
+
+  <body>
+    <div class="app-shell">
+      <%- include("partials/sidebar") %>
+        <main class="app-main">
+          <%- include("partials/header") %>
+
+            <div class="container-xl dashboard py-4">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+                <div>
+                  <h1 class="page-title mb-1">Dashboard</h1>
+                  <p class="text-secondary mb-0">
+                    <%= description %>
+                  </p>
+                </div>
+                <button id="newTransactionButton" class="btn btn-primary" type="button">+ Neue Transaktion</button>
+              </div>
+              <form id="transactionForm" class="card d-none mb-4" method="post">
+                <div class="card-header">
+                  <h2 id="transactionFormTitle" class="card-title">Neue Transaktion</h2>
+                </div>
+
+                <div class="card-body">
+                  <div class="row row-cols-2">
+                    <div class="mb-3">
+                      <label class="form-label">Beschreibung</label>
+                      <input type="text" name="title" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Betrag (€)</label>
+                      <input type="number" name="amount" class="form-control" min="0.01" step="0.01" required>
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Typ</label>
+                      <select name="type" class="form-select" required>
+                        <option value="income">Einnahme</option>
+                        <option value="expense">Ausgabe</option>
+                      </select>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Kategorie</label>
+                      <input type="text" name="category" class="form-control" required>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Datum</label>
+                      <input type="date" name="date" class="form-control" required>
+                    </div>
+                  </div>
+                  <button type="submit" class="btn btn-primary">
+                    Speichern
+                  </button>
+                  <button type="button" id="cancelTransactionButton" class="btn btn-secondary">
+                    Abbrechen
+                  </button>
+                </div>
+              </form>
+              <div id="errorOutput" class="alert alert-danger d-none mb-4"></div>
+              <div id="successOutput" class="alert alert-success d-none mb-4"></div>
+              <div class="row row-cards mb-4">
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card balance-card">
+                    <div class="card-body">
+                      <div>Monatssaldo</div>
+                      <div id="balanceOutput" class="h1 mt-3 mb-1 text-white">0,00 €</div><small>Diesen Monat</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Einnahmen</div>
+                      <div id="totalIncomeOutput" class="h1 mt-3 mb-1 text-green">0,00 €</div><small
+                        class="text-secondary">Diesen
+                        Monat</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Ausgaben</div>
+                      <div id="totalExpenseOutput" class="h1 mt-3 mb-1 text-red">0,00 €</div><small
+                        class="text-secondary">Diesen
+                        Monat</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                  <div class="card">
+                    <div class="card-body">
+                      <div class="text-secondary">Abonnements</div>
+                      <div id="abonnementsOutput" class="h1 mt-3 mb-1">0,00 €</div>
+                      <small class="text-secondary">Monatliche Kosten (Ø)</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="row row-cards mb-4">
+                <div class="col-lg-7">
+                  <section class="card h-100">
+                    <div class="card-header">
+                      <h2 class="card-title">Monatliche Ausgaben</h2>
+                    </div>
+                    <div class="card-body">
+                      <div class="text-secondary small mb-3">Letzte 6 Monate</div>
+                      <div id="expenseChartOutput" class="preview-chart">
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <div class="col-lg-5">
+                  <section class="card h-100">
+                    <div class="card-header">
+                      <h2 class="card-title">Anstehende Zahlungen</h2>
+                    </div>
+
+                    <div id="upcomingPaymentsOutput" class="list-group list-group-flush">
+                    </div>
+                    <div class="card-footer text-secondary small">Abonnements</div>
+                  </section>
+                </div>
+              </div>
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Letzte Transaktionen</h2>
+                </div>
+                <div class="card-body">
+                  <div class=" row g-2">
+                    <div class="col">
+                      <input type="search" id="transactionSearch" class="form-control"
+                        placeholder="Transaktionen suchen...">
+                    </div>
+                    <div class="col-auto">
+                      <select id="transactionTypeFilter" class="form-select">
+                        <option value="all">Alle Transaktionen</option>
+                        <option value="income">Einnahmen</option>
+                        <option value="expense">Ausgaben</option>
+                      </select>
+                    </div>
+                    <div class="col-auto">
+                      <select id="transactionSort" class="form-select ">
+                        <option value="dateDesc">Neueste zuerst</option>
+                        <option value="dateAsc">Älteste zuerst</option>
+                        <option value="amountAsc">Betrag aufsteigend</option>
+                        <option value="amountDesc">Betrag absteigend</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="table-responsive">
+                  <table class="table table-vcenter card-table w-100">
+                    <thead>
+                      <tr>
+                        <th>Datum</th>
+                        <th>Beschreibung</th>
+                        <th>Kategorie</th>
+                        <th class="text-end">Betrag</th>
+                        <th class="w-25">Aktionen</th>
+                      </tr>
+                    </thead>
+                    <tbody id="transactionTableBody">
+
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+            <%- include("partials/footer") %>
+        </main>
+    </div>
+    <script src="/script.js" type="module"></script>
+  </body>
+
+</html>
